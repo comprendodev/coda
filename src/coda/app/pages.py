@@ -13,6 +13,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from coda import get_version_label
+from coda.app.storage import storage_enabled
 from coda.config import settings
 
 here = os.path.dirname(os.path.abspath(__file__))
@@ -35,6 +36,8 @@ def page_context() -> dict:
         "language": language,
         "direction": "rtl" if language in RTL_LANGUAGES else "ltr",
         "show_cod_result": bool(settings.app.get("show_cod_result", True)),
+        # Cases can be created and edited only where the server stores them
+        "storage_enabled": storage_enabled(),
         # Consent given in the interface at / counts only for this version
         "consent_version": settings.app.onboarding_notice.version,
         "version": " · ".join(filter(None, [
@@ -59,8 +62,26 @@ async def cases_page() -> HTMLResponse:
     return render_page("cases")
 
 
+# Registered before /cases/{case_id}, which would otherwise take "new" as
+# the ID of a case
+@router.get("/cases/new")
+async def new_case_page() -> HTMLResponse:
+    """The form that creates a case before anything is recorded into it."""
+    return render_page(
+        "case-form",
+        case_id=None,
+        default_cohort=settings.get("inference.champs_prompted.cohort"),
+    )
+
+
 @router.get("/cases/{case_id}")
 async def case_page(case_id: str) -> HTMLResponse:
     """The overview of one stored case. The page reports a case that does
     not exist, since it is the page that reads the case."""
     return render_page("case", case_id=case_id)
+
+
+@router.get("/cases/{case_id}/edit")
+async def edit_case_page(case_id: str) -> HTMLResponse:
+    """The same form, filled in with the details of a stored case."""
+    return render_page("case-form", case_id=case_id, default_cohort=None)

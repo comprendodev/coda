@@ -8,14 +8,16 @@
     <span class="label">Create / manage case</span>
     <h1>Cases</h1>
   </div>
-  {# The server cannot create a case before a recording or notes yet #}
+  {% set plus %}<svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+       stroke="currentColor" stroke-width="2" stroke-linecap="round"
+       aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>{% endset %}
+  {% if storage_enabled %}
+  <a class="btn btn-primary" href="/app/cases/new">{{ plus }} New case</a>
+  {% else %}
+  {# Only a server that stores cases can create one #}
   <button type="button" class="btn btn-primary" disabled
-          aria-describedby="new-case-note">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-         stroke="currentColor" stroke-width="2" stroke-linecap="round"
-         aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
-    New case
-  </button>
+          aria-describedby="new-case-note">{{ plus }} New case</button>
+  {% endif %}
 </div>
 
 <div class="table-card">
@@ -38,8 +40,10 @@
 
 <p class="page-note">
   Click a column header to sort, and click again to reverse.
-  <span id="new-case-note">New cases cannot be created here yet. Start
-  one in the <a href="/">current interface</a>.</span>
+  {% if not storage_enabled %}
+  <span id="new-case-note">This server does not store cases, so new cases
+  cannot be created here.</span>
+  {% endif %}
 </p>
 {% endblock %}
 

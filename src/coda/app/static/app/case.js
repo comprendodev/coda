@@ -23,11 +23,14 @@ const REVISION_TITLES = {
   edit: "Transcript edited",
   inference: "Cause of death generated again",
   metadata: "Case details changed",
+  created: "Case created",
 };
 // Details the design shows that the server does not store yet
 const FIELDS_NOT_STORED = ["Subject name", "Place of death", "Village / area"];
 
-const caseId = document.querySelector(".case-layout").dataset.caseId;
+const layout = document.querySelector(".case-layout");
+const caseId = layout.dataset.caseId;
+const storageEnabled = layout.dataset.storageEnabled === "true";
 const showCodResult = document.body.dataset.showCodResult !== "false";
 const message = document.getElementById("case-message");
 
@@ -61,9 +64,11 @@ function userName(user) {
   return (user && (user.name || user.id)) || "";
 }
 
-// The saved changes of the case, newest first, then when it was started
+// The saved changes of the case, newest first, then when it was started.
+// A case made with New case starts with its "created" revision.
 function activityEvents(data) {
-  const events = (data.revisions || []).map((revision) => {
+  const revisions = data.revisions || [];
+  const events = revisions.map((revision) => {
     const name = userName(revision.user);
     return {
       at: revision.at,
@@ -72,7 +77,9 @@ function activityEvents(data) {
     };
   });
   events.reverse();
-  events.push({ at: data.started_at, title: "Case started", detail: "" });
+  if (!revisions.some((revision) => revision.kind === "created")) {
+    events.push({ at: data.started_at, title: "Case started", detail: "" });
+  }
   return events;
 }
 
@@ -158,6 +165,12 @@ function renderDetails(data) {
   if (data.duration_s) {
     rows.push(["Recorded in total", formatDuration(data.duration_s)]);
   }
+  // The server refuses changes to a case while it is being recorded
+  const canEdit = storageEnabled && !data.in_progress;
+  document.getElementById("case-edit").hidden = !canEdit;
+  const editOff = document.getElementById("case-edit-off");
+  editOff.hidden = canEdit;
+  if (data.in_progress) editOff.title = "Can be edited once recording stops";
   const list = document.getElementById("case-details");
   list.replaceChildren(
     ...rows.flatMap(([name, value]) => [

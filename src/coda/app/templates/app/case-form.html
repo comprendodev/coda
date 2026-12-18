@@ -1,0 +1,242 @@
+{% extends "app/base.html" %}
+
+{# The New case form, and the same form filled in to edit a case. Fields the
+   server does not store yet are shown disabled, as in the design. #}
+
+{% set editing = case_id is not none %}
+
+{% macro not_stored(id, label, placeholder="", kind="input") -%}
+<div class="field">
+  <label for="{{ id }}">{{ label }}</label>
+  {% if kind == "select" %}
+  <select id="{{ id }}" disabled aria-describedby="{{ id }}-note">
+    <option>{{ placeholder }}</option>
+  </select>
+  {% else %}
+  <input id="{{ id }}" type="text" disabled placeholder="{{ placeholder }}"
+         aria-describedby="{{ id }}-note" />
+  {% endif %}
+  <span id="{{ id }}-note" class="field-hint">Not stored yet</span>
+</div>
+{%- endmacro %}
+
+{% block title %}{{ "Edit case" if editing else "New case" }}{% endblock %}
+
+{% block content %}
+<div class="form-page" data-case-id="{{ case_id or '' }}"
+     data-default-cohort="{{ default_cohort or '' }}">
+  {% if editing %}
+  <a class="back-link" href="/app/cases/{{ case_id|urlencode }}">&larr; Case
+  overview</a>
+  {% else %}
+  <a class="back-link" href="/app/cases">&larr; All cases</a>
+  {% endif %}
+
+  <div class="page-title">
+    <span class="label">Create / manage case</span>
+    <h1>{{ "Edit case" if editing else "New case" }}</h1>
+    <p class="page-intro">
+      {% if editing %}
+      Changes apply to this case only. Earlier COD versions keep the details
+      they were generated with.
+      {% else %}
+      Only the essentials are needed to start. Everything else can be added
+      later from the case overview.
+      {% endif %}
+    </p>
+  </div>
+
+  {% if not storage_enabled %}
+  <p class="form-alert" role="alert">This server does not store cases, so
+  cases cannot be {{ "edited" if editing else "created" }} here.</p>
+  {% endif %}
+
+  <p id="form-message" class="form-message" role="status"
+     {% if not editing %}hidden{% endif %}>Loading case…</p>
+
+  <form id="case-form" class="case-form" novalidate
+        {% if editing or not storage_enabled %}hidden{% endif %}>
+    <fieldset class="card form-section">
+      <legend>Case</legend>
+      <div class="field-grid field-grid-2">
+        <div class="field">
+          <label for="case-id">Case ID</label>
+          <input id="case-id" name="case_id" type="text" autocomplete="off"
+                 spellcheck="false" aria-describedby="case-id-hint" />
+          <span id="case-id-hint" class="field-hint">
+            {%- if editing -%}
+            Assigned when the case was created.
+            {%- else -%}
+            Suggested from the last case number. You can type your own.
+            {%- endif -%}
+          </span>
+          <span id="case-id-error" class="field-error" hidden></span>
+        </div>
+        {{ not_stored("study-id", "Linked study ID (optional)",
+                      "e.g. HDSS or CHAMPS ID") }}
+      </div>
+    </fieldset>
+
+    <fieldset class="card form-section">
+      <legend>Demographic information</legend>
+      {{ not_stored("subject-name", "Subject name",
+                    "Full name of the deceased") }}
+      <div class="field-grid field-grid-3">
+        <div class="field">
+          <label for="sex">Sex</label>
+          <select id="sex" name="sex">
+            <option value="">Select…</option>
+            <option value="female">Female</option>
+            <option value="male">Male</option>
+            <option value="ambiguous">Ambiguous</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="age-value">Age at death</label>
+          <input id="age-value" name="age_value" type="number" min="0"
+                 step="any" inputmode="decimal" placeholder="Number" />
+          <span id="age-value-error" class="field-error" hidden></span>
+        </div>
+        <div class="field">
+          <label for="age-unit">Age unit</label>
+          <select id="age-unit" name="age_unit">
+            <option value="years">Years</option>
+            <option value="months">Months</option>
+            <option value="weeks">Weeks</option>
+            <option value="days">Days</option>
+            <option value="hours">Hours</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="date-of-death">Date of death</label>
+          <input id="date-of-death" name="date_of_death" type="date" />
+          <span id="date-of-death-error" class="field-error" hidden></span>
+        </div>
+        {{ not_stored("place-of-death", "Place of death", "Select…",
+                      kind="select") }}
+        {{ not_stored("village", "Village / area", "Name") }}
+      </div>
+    </fieldset>
+
+    <fieldset class="card form-section" data-cohort-section>
+      <legend>Clinical details</legend>
+      <p class="section-hint">CODA uses these when it suggests a cause of
+      death. All are optional.</p>
+      <div class="field-grid field-grid-3">
+        <div class="field">
+          <span class="field-label" id="cohort-label">Cohort</span>
+          <div class="segmented" role="radiogroup"
+               aria-labelledby="cohort-label">
+            <label><input type="radio" name="cohort" value="child" />
+              <span>Child</span></label>
+            <label><input type="radio" name="cohort" value="adult" />
+              <span>Adult</span></label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="manner-of-death">Manner of death</label>
+          <select id="manner-of-death" name="manner_of_death">
+            <option value="">Select…</option>
+            <option value="disease">Disease</option>
+            <option value="accident">Accident</option>
+            <option value="self_harm">Self harm</option>
+            <option value="assault">Assault</option>
+            <option value="pending_investigation">Pending
+            investigation</option>
+            <option value="unknown">Don't know</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="hiv-status">HIV status</label>
+          <select id="hiv-status" name="hiv_status">
+            <option value="">Select…</option>
+            <option value="negative">Negative</option>
+            <option value="positive">Positive</option>
+            <option value="exposed" data-child-only>Exposed</option>
+            <option value="unknown">Unknown</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-grid field-grid-4">
+        <div class="field">
+          <label for="weight-kg-admission">Weight at admission (kg)</label>
+          <input id="weight-kg-admission" name="weight_kg_admission"
+                 type="number" min="0" step="any" inputmode="decimal" />
+          <span id="weight-kg-admission-error" class="field-error"
+                hidden></span>
+        </div>
+        <div class="field">
+          <label for="weight-kg-death">Weight at death (kg)</label>
+          <input id="weight-kg-death" name="weight_kg_death" type="number"
+                 min="0" step="any" inputmode="decimal" />
+          <span id="weight-kg-death-error" class="field-error" hidden></span>
+        </div>
+        <div class="field" data-child-only>
+          <label for="muac-cm-admission">MUAC at admission (cm)</label>
+          <input id="muac-cm-admission" name="muac_cm_admission"
+                 type="number" min="0" step="any" inputmode="decimal" />
+          <span id="muac-cm-admission-error" class="field-error"
+                hidden></span>
+        </div>
+        <div class="field" data-child-only>
+          <label for="muac-cm-death">MUAC at death (cm)</label>
+          <input id="muac-cm-death" name="muac_cm_death" type="number"
+                 min="0" step="any" inputmode="decimal" />
+          <span id="muac-cm-death-error" class="field-error" hidden></span>
+        </div>
+      </div>
+      <div class="field-grid field-grid-4" data-child-only>
+        <div class="field">
+          <label for="birth-weight-g">Birth weight (g)</label>
+          <input id="birth-weight-g" name="birth_weight_g" type="number"
+                 min="0" step="any" inputmode="decimal" />
+          <span id="birth-weight-g-error" class="field-error" hidden></span>
+        </div>
+        <label class="check-field">
+          <input type="checkbox" id="stillbirth" name="stillbirth" />
+          <span>Stillbirth</span>
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset class="card form-section">
+      <legend>Consent</legend>
+      <p class="section-hint">Consent is not recorded for each case yet.
+      What this server keeps is set by its administrator.</p>
+      <label class="consent-option">
+        <input type="checkbox" disabled />
+        <span><strong>Save audio recordings</strong>
+        <span class="field-hint">Audio from Interview and Listen or type
+        sessions is kept with the case</span></span>
+      </label>
+      <label class="consent-option">
+        <input type="checkbox" disabled />
+        <span><strong>Save transcript</strong>
+        <span class="field-hint">Transcripts from Interview and Listen or
+        type sessions are kept with the case</span></span>
+      </label>
+      <label class="consent-option">
+        <input type="checkbox" disabled />
+        <span><strong>Data may be used for AI training</strong>
+        <span class="field-hint">Case data may be used to train and improve
+        CODA models</span></span>
+      </label>
+    </fieldset>
+
+    <p id="form-error" class="form-alert" role="alert" hidden></p>
+
+    <div class="form-actions">
+      <a class="btn" href="{{ ('/app/cases/' ~ (case_id|urlencode)) if editing else '/app/cases' }}">Cancel</a>
+      <button type="submit" class="btn btn-primary" id="form-submit">
+        {{- "Save changes" if editing else "Create case" -}}
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if storage_enabled %}
+<script type="module" src="/static/app/case-form.js"></script>
+{% endif %}
+{% endblock %}

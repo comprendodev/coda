@@ -26,6 +26,9 @@
   --link-hover: #1e3a8a;
   --focus: #1d4ed8;
   --disabled-bg: #e4e4e7;
+  --error-ink: #b91c1c;
+  --error-bg: #fef2f2;
+  --error-line: #fca5a5;
 
   --nav-bg: #eef4fb;
   --nav-line: #c9d8ec;
@@ -63,6 +66,9 @@
   --link-hover: #000000;
   --focus: #22223b;
   --disabled-bg: #e3d4cd;
+  --error-ink: #9b2c2c;
+  --error-bg: #fbeeee;
+  --error-line: #e0a3a3;
 
   --nav-bg: #fbf5f1;
   --nav-line: #e3d4cd;

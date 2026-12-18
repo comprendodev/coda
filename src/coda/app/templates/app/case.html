@@ -18,7 +18,8 @@
 {% block title %}Case overview{% endblock %}
 
 {% block body %}
-<div class="case-layout" data-case-id="{{ case_id }}">
+<div class="case-layout" data-case-id="{{ case_id }}"
+     data-storage-enabled="{{ 'true' if storage_enabled else 'false' }}">
   <nav class="case-nav" aria-label="Case modes">
     <a class="nav-item nav-back" href="/app/cases">
       {{ icon('<path d="M15 18l-6-6 6-6"></path>', 16) }}
@@ -79,7 +80,13 @@
           <section class="card">
             <span class="label">Case details</span>
             <dl id="case-details" class="details"></dl>
-            <button type="button" class="btn" disabled>Edit details</button>
+            {# case.js shows one of the two: the link where the case can be
+               edited, the disabled button where it cannot #}
+            <a id="case-edit" class="btn" hidden
+               href="/app/cases/{{ case_id|urlencode }}/edit">Edit
+            details</a>
+            <button id="case-edit-off" type="button" class="btn" disabled
+                    hidden>Edit details</button>
           </section>
 
           <section class="card">
