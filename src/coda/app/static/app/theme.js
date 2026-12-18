@@ -2,7 +2,7 @@
 // see themes.css. The choice is kept in this browser.
 
 export const STYLE_KEY = "codaAppStyle";
-export const STYLES = ["design", "classic"];
+export const STYLES = ["design", "brand"];
 
 const select = document.getElementById("style-select");
 

@@ -97,7 +97,20 @@ def test_layout_takes_colors_and_fonts_from_the_styles_only(client):
     assert not re.search(r"#[0-9a-fA-F]{3,8}\b", layout)
     assert not re.search(r"font-family:(?!\s*var\()", layout)
     styles = client.get("/static/app/themes.css").text
-    assert ':root[data-style="classic"]' in styles
+    assert ':root[data-style="brand"]' in styles
+
+
+def test_pages_carry_the_brand_logo_and_icon(client):
+    page = client.get("/app/cases").text
+    # Inline, so the pages need no image files
+    assert '<link rel="icon" href="data:image/svg+xml,' in page
+    assert '<svg class="site-logo"' in page
+    assert 'aria-label="CODA"' in page
+    assert '<option value="brand">CODA brand</option>' in page
+    # Each style shows either the name or the logo
+    styles = client.get("/static/app/themes.css").text
+    assert styles.count("--site-logo:") == 2
+    assert styles.count("--site-name-text:") == 2
 
 
 def test_current_interface_is_still_served_at_the_root(client):

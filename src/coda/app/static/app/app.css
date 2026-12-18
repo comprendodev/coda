@@ -90,6 +90,17 @@ a:hover {
   color: inherit;
 }
 
+/* A style shows the name as text or as the logo, never both */
+.site-name-text {
+  display: var(--site-name-text);
+}
+
+.site-logo {
+  display: var(--site-logo);
+  height: 22px;
+  width: auto;
+}
+
 .site-nav {
   margin-inline-start: auto;
   display: flex;

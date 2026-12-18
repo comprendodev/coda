@@ -42,43 +42,56 @@
   --font-heading: var(--font-body);
   --heading-weight: 600;
   --heading-tracking: 0;
+
+  /* The header shows the name as text */
+  --site-name-text: inline;
+  --site-logo: none;
 }
 
-/* The colors and fonts of the interface at / */
-:root[data-style="classic"] {
-  --canvas: #f2e9e4;
-  --surface: #fbf5f1;
-  --ink: #22223b;
-  --ink-soft: #4a4e69;
-  --ink-muted: #4a4e69;
-  --line: #e3d4cd;
-  --line-soft: #e3d4cd;
-  --line-strong: #c9ada7;
+/* The CODA Brand Identity V2 (Vital Strategies, November 2026): navy
+   #00315A, teal #5BC0BE, warm white #F4EDEA and red #D64933. Teal and red
+   are too light for text on white, so they color only surfaces and the
+   focus ring. The brand typeface, ABC Repro, is used where it is installed;
+   Inter stands in for it elsewhere. */
+:root[data-style="brand"] {
+  --canvas: #f4edea;
+  --surface: #ffffff;
+  --ink: #221d1d;
+  --ink-soft: #3f3936;
+  --ink-muted: #5e5552;
+  --line: #e2d6d1;
+  --line-soft: #ece3df;
+  --line-strong: #8c7e78;
 
-  --header-bg: #22223b;
-  --header-ink: #f2e9e4;
-  --header-ink-soft: #c9ada7;
+  --header-bg: #00315a;
+  --header-ink: #ffffff;
+  --header-ink-soft: #c9e8e7;
 
-  --primary-bg: #22223b;
-  --primary-bg-hover: #000000;
-  --primary-ink: #f2e9e4;
-  --link: #22223b;
-  --link-hover: #000000;
-  --focus: #22223b;
-  --disabled-bg: #e3d4cd;
-  --error-ink: #9b2c2c;
-  --error-bg: #fbeeee;
-  --error-line: #e0a3a3;
+  --primary-bg: #00315a;
+  --primary-bg-hover: #002545;
+  --primary-ink: #ffffff;
+  --link: #00315a;
+  --link-hover: #002545;
+  --focus: #d64933;
+  --disabled-bg: #eae0dc;
+  --error-ink: #a8341f;
+  --error-bg: #fbece9;
+  --error-line: #e8a698;
 
-  --nav-bg: #fbf5f1;
-  --nav-line: #e3d4cd;
-  --nav-hover: #f2e9e4;
-  --nav-active: #e3d4cd;
-  --banner-bg: #ecf1ee;
-  --banner-line: #c9ada7;
+  --nav-bg: #e8f5f5;
+  --nav-line: #bfe3e2;
+  --nav-hover: #d7efee;
+  --nav-active: #c6e7e6;
+  --banner-bg: #ddf1f0;
+  --banner-line: #5bc0be;
 
-  --font-heading: "Inter Tight", Inter, "Noto Sans Arabic",
-    "Noto Sans Bengali", sans-serif;
-  --heading-weight: 700;
+  --font-body: "ABC Repro", Inter, "Noto Sans Arabic", "Noto Sans Bengali",
+    system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: var(--font-body);
+  --heading-weight: 500;
   --heading-tracking: -0.01em;
+
+  /* The header shows the CODA logo */
+  --site-name-text: none;
+  --site-logo: block;
 }
